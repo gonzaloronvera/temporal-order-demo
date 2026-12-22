@@ -1,0 +1,15 @@
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local configuration and data
+.env
+*.db
+
+# macOS
+.DS_Store
