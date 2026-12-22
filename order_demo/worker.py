@@ -5,6 +5,7 @@ Stop it with Ctrl+C.
 """
 
 import asyncio
+import logging
 
 from temporalio.client import Client
 from temporalio.worker import Worker
@@ -21,6 +22,9 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
+    # Temporal prints an error trace whenever an activity fails. The fake services
+    # already print what went wrong, so hide those traces to keep the demo readable.
+    logging.getLogger("temporalio.activity").setLevel(logging.ERROR)
     try:
         asyncio.run(main())
     except KeyboardInterrupt:

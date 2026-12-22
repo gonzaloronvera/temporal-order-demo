@@ -105,12 +105,12 @@ Two more scenarios are things you do during the 30-second wait.
 
 ### Retry settings
 
-When a call to another service fails for a temporary reason, Temporal tries it again.
+When a call to another service fails for a temporary reason, Temporal tries it again. Only the time limit is set in our code. The other settings are Temporal's defaults.
 
 | Setting | Value | What it means |
 |---|---|---|
 | Time limit for a call | 10 seconds | If the service has not answered by then, this attempt has failed |
-| Pause before trying again | 1, 2, 4, then 5 seconds | The pause grows after each failure, up to 5 seconds |
+| Pause before trying again | 1, 2, 4, 8 seconds and so on | The pause doubles after each failure, up to 100 seconds |
 | Number of attempts | No limit | Temporal keeps trying until the call works |
 
 For example, if a service never answers, the first attempt is dropped after 10 seconds. Temporal pauses 1 second and makes the second attempt. That one is dropped 10 seconds later, and the pause is then 2 seconds.

@@ -32,11 +32,11 @@ This plan builds the [design](design.md) in five milestones. Each one adds somet
 
 ### 2. Failures
 
-- [ ] Add the "simulate a problem" choice to an order
-- [ ] Make out of stock, card declined and cannot be shipped permanent failures
-- [ ] Undo earlier steps after a permanent failure
-- [ ] Add the retry settings
-- [ ] Test each failure, including the payment service being down
+- [x] Add the "simulate a problem" choice to an order
+- [x] Make out of stock, card declined and cannot be shipped permanent failures
+- [x] Undo earlier steps after a permanent failure
+- [x] Use Temporal's default retry settings
+- [x] Test each failure, including the payment service being down
 
 **Done when:** every failure ends as described in the design.
 

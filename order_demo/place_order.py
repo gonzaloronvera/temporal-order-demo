@@ -1,24 +1,27 @@
 """Place a sample order from the terminal and wait for it to finish.
 
 Run it with: uv run python -m order_demo.place_order
+To simulate a problem: uv run python -m order_demo.place_order "card declined"
 """
 
+import argparse
 import asyncio
 import random
 
 from temporalio.client import Client
 
-from order_demo.models import Order
+from order_demo.models import PROBLEMS, Order
 from order_demo.workflow import TASK_QUEUE, OrderWorkflow
 
 
-async def main() -> None:
+async def main(problem: str | None) -> None:
     client = await Client.connect("localhost:7233")
     order = Order(
         order_number=str(random.randint(1000, 9999)),
         customer_email="alex@example.com",
         items=["2 T-shirts", "1 mug"],
         total_dollars=42,
+        problem_to_simulate=problem,
     )
 
     # The workflow is named after the order number, so the same order cannot run twice at once.
@@ -30,4 +33,6 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description="Place a sample order.")
+    parser.add_argument("problem", nargs="?", choices=PROBLEMS, help="a problem to simulate")
+    asyncio.run(main(parser.parse_args().problem))
