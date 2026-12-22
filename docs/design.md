@@ -18,7 +18,7 @@ sequenceDiagram
     Temporal->>Order service: Start the workflow
     Order service->>Other services: 1. Reserve inventory
     Order service->>Other services: 2. Authorize payment
-    Note over Order service: Wait 30 seconds
+    Note over Order service: Wait 15 seconds
     Order service->>Other services: 3. Ship order
     Order service->>Other services: 4. Capture payment
     Order service->>Other services: 5. Notify customer
@@ -43,7 +43,7 @@ The workflow looks like this. It is simplified: `do` stands for "run this activi
 async def run(order):
     await do(reserve_inventory, order)
     await do(authorize_payment, order)
-    await wait_for_cancellation(seconds=30)
+    await wait_for_cancellation(seconds=15)
     await do(ship_order, order)
     await do(capture_payment, order)
     await do(notify_customer, order)
@@ -96,7 +96,7 @@ The web page has a "Simulate a problem" list, used by the person giving the demo
 | Order cannot be shipped, for example because the address is invalid | Step 3 fails. Release the payment hold, then release the inventory. | Rejected |
 | Payment service down for a few seconds | Step 4 fails twice, then works | Completed |
 
-Two more scenarios are things you do during the 30-second wait.
+Two more scenarios are things you do during the 15-second wait.
 
 | What you do | What happens | Order ends as |
 |---|---|---|
@@ -146,7 +146,7 @@ Python 3.12, `uv`, the Temporal Python SDK, FastAPI for the web server and pytes
 
 ### Testing
 
-Tests run the real workflow and skip over the 30-second wait. They cover each scenario except stopping the order service, plus cancelling too late.
+Tests run the real workflow and skip over the 15-second wait. They cover each scenario except stopping the order service, plus cancelling too late.
 
 ### Build order
 

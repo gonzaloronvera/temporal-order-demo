@@ -102,7 +102,7 @@ flowchart TD
     reserveInventory -->|out of stock| notifyNotCompleted[Notify customer:<br/>order not completed]
     reserveInventory --> authorizePayment[Authorize payment]
     authorizePayment -->|card declined| releaseInventory[Release inventory]
-    authorizePayment --> cancellationWindow[Wait 30 seconds<br/>for cancellation]
+    authorizePayment --> cancellationWindow[Wait 15 seconds<br/>for cancellation]
     cancellationWindow -->|cancelled| releaseHold[Release payment hold]
     cancellationWindow -->|not cancelled| shipOrder[Ship order]
     releaseHold --> releaseInventory
@@ -127,7 +127,7 @@ All items ship together or none do. The order is completed when it has shipped a
 | F2 | Reserve inventory before authorizing payment |
 | F3 | Authorize payment before shipping and capture it only after the order ships |
 | F4 | Undo completed steps when the order cannot proceed (saga) |
-| F5 | Wait 30 seconds before shipping so the customer can cancel, and reject cancellation once shipping starts |
+| F5 | Wait 15 seconds before shipping so the customer can cancel, and reject cancellation once shipping starts |
 | F6 | Show the current order status |
 | F7 | Notify the customer of the outcome: completed, rejected or cancelled |
 

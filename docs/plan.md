@@ -16,7 +16,7 @@ This plan builds the [design](design.md) in five milestones. Each one adds somet
 |---|---|---|
 | 1. Happy path | The five steps work | Start an order and watch it complete |
 | 2. Failures | Retries and undo | Run each failure and see what gets undone |
-| 3. Cancel and status | The 30-second wait | Cancel an order while it waits |
+| 3. Cancel and status | The 15-second wait | Cancel an order while it waits |
 | 4. Web page | A page for the demo | Run the scenarios from your browser |
 | 5. README | Instructions and demo script | Follow them from a fresh copy |
 
@@ -42,10 +42,10 @@ This plan builds the [design](design.md) in five milestones. Each one adds somet
 
 ### 3. Cancel and status
 
-- [ ] Add the 30-second wait
-- [ ] Add cancel and reject it once shipping starts
-- [ ] Add the order status
-- [ ] Test cancelling in time and too late
+- [x] Add the 15-second wait
+- [x] Add cancel and reject it once shipping starts
+- [x] Add the order status
+- [x] Test cancelling in time and too late
 
 **Done when:** you can cancel an order, and you can stop and restart the order service without repeating steps.
 

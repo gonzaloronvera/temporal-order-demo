@@ -5,6 +5,10 @@ over waits so tests stay fast. It checks how the order ends and the lines the
 fake services printed.
 """
 
+import asyncio
+from datetime import timedelta
+
+import pytest
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
@@ -13,15 +17,22 @@ from order_demo.models import Order
 from order_demo.workflow import TASK_QUEUE, OrderWorkflow
 
 
-async def place_order(problem: str | None = None) -> str:
-    order = Order("1001", "alex@example.com", ["2 T-shirts"], total_dollars=30, problem_to_simulate=problem)
+@pytest.fixture
+async def env():
+    """A temporary Temporal server with an order service running on it."""
     async with await WorkflowEnvironment.start_time_skipping() as env:
         async with Worker(env.client, task_queue=TASK_QUEUE, workflows=[OrderWorkflow], activities=ORDER_ACTIVITIES):
-            return await env.client.execute_workflow(OrderWorkflow.run, order, id="order-1001", task_queue=TASK_QUEUE)
+            yield env
 
 
-async def test_order_completes(capsys):
-    assert await place_order() == "Completed"
+async def place_order(env, problem: str | None = None):
+    order = Order("1001", "alex@example.com", ["2 T-shirts"], total_dollars=30, problem_to_simulate=problem)
+    return await env.client.start_workflow(OrderWorkflow.run, order, id="order-1001", task_queue=TASK_QUEUE)
+
+
+async def test_order_completes(env, capsys):
+    order = await place_order(env)
+    assert await order.result() == "Completed"
     assert capsys.readouterr().out.splitlines() == [
         "Inventory: reserved 2 T-shirts for order 1001",
         "Payment: put a hold of $30 on the card for order 1001",
@@ -31,16 +42,18 @@ async def test_order_completes(capsys):
     ]
 
 
-async def test_out_of_stock_has_nothing_to_undo(capsys):
-    assert await place_order("out of stock") == "Rejected"
+async def test_out_of_stock_has_nothing_to_undo(env, capsys):
+    order = await place_order(env, "out of stock")
+    assert await order.result() == "Rejected"
     assert capsys.readouterr().out.splitlines() == [
         "Inventory: out of stock for order 1001",
         "Notification: emailed alex@example.com that order 1001 was not completed",
     ]
 
 
-async def test_card_declined_releases_the_inventory(capsys):
-    assert await place_order("card declined") == "Rejected"
+async def test_card_declined_releases_the_inventory(env, capsys):
+    order = await place_order(env, "card declined")
+    assert await order.result() == "Rejected"
     assert capsys.readouterr().out.splitlines() == [
         "Inventory: reserved 2 T-shirts for order 1001",
         "Payment: card declined for order 1001",
@@ -49,8 +62,9 @@ async def test_card_declined_releases_the_inventory(capsys):
     ]
 
 
-async def test_cannot_be_shipped_releases_the_payment_hold_then_the_inventory(capsys):
-    assert await place_order("cannot be shipped") == "Rejected"
+async def test_cannot_be_shipped_releases_the_payment_hold_then_the_inventory(env, capsys):
+    order = await place_order(env, "cannot be shipped")
+    assert await order.result() == "Rejected"
     assert capsys.readouterr().out.splitlines() == [
         "Inventory: reserved 2 T-shirts for order 1001",
         "Payment: put a hold of $30 on the card for order 1001",
@@ -61,8 +75,9 @@ async def test_cannot_be_shipped_releases_the_payment_hold_then_the_inventory(ca
     ]
 
 
-async def test_payment_service_down_is_retried_until_it_works(capsys):
-    assert await place_order("payment service down") == "Completed"
+async def test_payment_service_down_is_retried_until_it_works(env, capsys):
+    order = await place_order(env, "payment service down")
+    assert await order.result() == "Completed"
     assert capsys.readouterr().out.splitlines() == [
         "Inventory: reserved 2 T-shirts for order 1001",
         "Payment: put a hold of $30 on the card for order 1001",
@@ -72,3 +87,27 @@ async def test_payment_service_down_is_retried_until_it_works(capsys):
         "Payment: captured $30 for order 1001",
         "Notification: emailed alex@example.com that order 1001 is complete",
     ]
+
+
+async def test_cancelling_before_shipping_releases_the_payment_hold_then_the_inventory(env, capsys):
+    order = await place_order(env)
+    assert await order.execute_update(OrderWorkflow.cancel_order) == "accepted"
+    assert await order.result() == "Cancelled"
+    assert capsys.readouterr().out.splitlines() == [
+        "Inventory: reserved 2 T-shirts for order 1001",
+        "Payment: put a hold of $30 on the card for order 1001",
+        "Payment: released the hold of $30 for order 1001",
+        "Inventory: released the items for order 1001",
+        "Notification: emailed alex@example.com that order 1001 was not completed",
+    ]
+
+
+async def test_cancelling_after_shipping_is_too_late(env):
+    # The payment service is down for a few seconds, which keeps the order
+    # running after it has shipped, so there is time to try to cancel.
+    order = await place_order(env, "payment service down")
+    await env.sleep(timedelta(seconds=16))  # Skip past the 15-second wait
+    while await order.query(OrderWorkflow.get_status) != "Shipped":
+        await asyncio.sleep(0.1)
+    assert await order.execute_update(OrderWorkflow.cancel_order) == "too late"
+    assert await order.result() == "Completed"

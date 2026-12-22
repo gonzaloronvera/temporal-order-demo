@@ -27,3 +27,5 @@ Before saying any work is done, reread every changed file and remove anything th
 - Order service: `uv run python -m order_demo.worker`
 - Place an order: `uv run python -m order_demo.place_order`
 - Simulate a problem: `uv run python -m order_demo.place_order "card declined"` (see `PROBLEMS` in `order_demo/models.py`)
+- Cancel an order: `temporal workflow update execute -w order-1234 --name cancel_order`
+- Check its status: `temporal workflow query -w order-1234 --name get_status`
