@@ -51,17 +51,17 @@ This plan builds the [design](design.md) in five milestones. Each one adds somet
 
 ### 4. Web page
 
-- [ ] Build the web server
-- [ ] Build the page: place an order, choose a problem, see the status, cancel
-- [ ] Show a clear message when the order service is stopped
+- [x] Build the web server
+- [x] Build the page: place an order, choose a problem, see the status, cancel
+- [x] Show a clear message when the order service is stopped
 
 **Done when:** all scenarios work from the page. Stopping the order service is still done from the terminal.
 
 ### 5. README
 
-- [ ] Explain the problem and the solution, with the diagrams
-- [ ] Write the setup steps
-- [ ] Write the demo script
-- [ ] Choose a license
+- [x] Explain the problem and the solution, with the diagrams
+- [x] Write the setup steps
+- [x] Write the demo script
+- [x] Choose a license: none for now, so others have no right to reuse the code
 
 **Done when:** the demo runs from a fresh copy by following only the README.

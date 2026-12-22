@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Temporal order demo</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 36rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+    button, select { font: inherit; padding: 0.4rem 0.8rem; }
+    #order { margin-top: 2rem; padding: 1rem 1.5rem; border: 1px solid #ccc; border-radius: 0.5rem; }
+    #status { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Temporal order demo</h1>
+  <p>Order 2 T-shirts and 1 mug for $42.</p>
+
+  <label>Simulate a problem:
+    <select id="problem">
+      <option value="">None</option>
+      <option value="out of stock">Item out of stock</option>
+      <option value="card declined">Card declined</option>
+      <option value="cannot be shipped">Order cannot be shipped</option>
+      <option value="payment service down">Payment service down for a few seconds</option>
+    </select>
+  </label>
+  <button onclick="placeOrder()">Place order</button>
+
+  <div id="order" hidden>
+    <h2>Order <span id="order-number"></span></h2>
+    <p>Status: <span id="status"></span></p>
+    <p>
+      <button id="cancel" onclick="cancelOrder()">Cancel order</button>
+      <span id="cancel-answer"></span>
+    </p>
+    <p><a id="temporal-link" target="_blank">See it in Temporal's web UI</a></p>
+  </div>
+
+  <script>
+    let orderNumber = null;
+
+    async function placeOrder() {
+      const problem = document.getElementById("problem").value;
+      const response = await fetch("/orders" + (problem ? "?problem=" + encodeURIComponent(problem) : ""), { method: "POST" });
+      orderNumber = (await response.json()).order_number;
+
+      document.getElementById("order").hidden = false;
+      document.getElementById("order-number").textContent = orderNumber;
+      document.getElementById("status").textContent = "";
+      document.getElementById("cancel-answer").textContent = "";
+      document.getElementById("temporal-link").href = "http://localhost:8233/namespaces/default/workflows/order-" + orderNumber;
+      showStatus();
+    }
+
+    async function showStatus() {
+      const number = orderNumber;
+      const response = await fetch("/orders/" + number + "/status");
+      const status = (await response.json()).status;
+      if (number !== orderNumber) return;  // A newer order has been placed since
+
+      document.getElementById("status").textContent = status ?? "Not available while the order service is stopped";
+      // Cancel only while the order is running and the order service can answer.
+      document.getElementById("cancel").disabled = !["Processing", "Waiting for cancellation", "Shipping", "Shipped"].includes(status);
+    }
+
+    async function cancelOrder() {
+      const response = await fetch("/orders/" + orderNumber + "/cancel", { method: "POST" });
+      document.getElementById("cancel-answer").textContent = "Answer: " + (await response.json()).answer;
+      showStatus();
+    }
+
+    // Ask for the status of the current order every second.
+    setInterval(() => { if (orderNumber) showStatus(); }, 1000);
+  </script>
+</body>
+</html>

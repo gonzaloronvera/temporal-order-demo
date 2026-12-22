@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "A simple e-commerce order workflow that shows what Temporal does"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.168.4",
     "temporalio>=1.38.0",
+    "uvicorn>=0.58.0",
 ]
 
 [tool.pytest.ini_options]

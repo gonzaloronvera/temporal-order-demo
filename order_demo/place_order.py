@@ -14,15 +14,20 @@ from order_demo.models import PROBLEMS, Order
 from order_demo.workflow import TASK_QUEUE, OrderWorkflow
 
 
-async def main(problem: str | None) -> None:
-    client = await Client.connect("localhost:7233")
-    order = Order(
+def sample_order(problem: str | None = None) -> Order:
+    """The same small order every time, with a new order number."""
+    return Order(
         order_number=str(random.randint(1000, 9999)),
         customer_email="alex@example.com",
         items=["2 T-shirts", "1 mug"],
         total_dollars=42,
         problem_to_simulate=problem,
     )
+
+
+async def main(problem: str | None) -> None:
+    client = await Client.connect("localhost:7233")
+    order = sample_order(problem)
 
     # The workflow is named after the order number, so the same order cannot run twice at once.
     workflow_id = f"order-{order.order_number}"

@@ -25,6 +25,7 @@ Before saying any work is done, reread every changed file and remove anything th
 - Tests: `uv run pytest`
 - Temporal server (version 1.11 or later): `temporal server start-dev`, with its web UI at http://localhost:8233
 - Order service: `uv run python -m order_demo.worker`
+- Web page: `uv run python -m order_demo.web`, then open http://localhost:8000
 - Place an order: `uv run python -m order_demo.place_order`
 - Simulate a problem: `uv run python -m order_demo.place_order "card declined"` (see `PROBLEMS` in `order_demo/models.py`)
 - Cancel an order: `temporal workflow update execute -w order-1234 --name cancel_order`
