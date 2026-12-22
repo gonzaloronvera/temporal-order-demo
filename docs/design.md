@@ -27,7 +27,7 @@ sequenceDiagram
 - **Web page:** where you place an order.
 - **Temporal:** remembers how far each order has got.
 - **Order service:** our Python program. It does the steps.
-- **Other services:** inventory, payment, shipping and notification. They are fake, and only write a message to the log.
+- **Other services:** inventory, payment, shipping and notification. They are fake, and only print a line in the order service's terminal.
 
 ## 2. The code behind it
 
@@ -101,7 +101,7 @@ Two more scenarios are things you do during the 30-second wait.
 | What you do | What happens | Order ends as |
 |---|---|---|
 | Press cancel | Release the payment hold, then release the inventory | Cancelled |
-| Stop the order service, then start it again | It carries on with step 3. The log shows that steps 1 and 2 did not run again. | Completed |
+| Stop the order service, then start it again | It carries on with step 3. The order service's terminal shows that steps 1 and 2 did not run again. | Completed |
 
 ### Retry settings
 
@@ -129,11 +129,10 @@ Each order's workflow is named after its order number, such as `order-1001`. Tem
 
 ```
 order_demo/
-    models.py          Order, items and status
+    models.py          The order and its status
     activities.py      The calls to the fake services
     workflow.py        The workflow
     worker.py          Starts the order service
-    connection.py      Connects to Temporal
     place_order.py     Places a sample order from the terminal
     web.py             Web server behind the web page
     static/index.html  Web page

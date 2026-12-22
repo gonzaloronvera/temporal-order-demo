@@ -7,9 +7,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Local configuration and data
+# Local secrets
 .env
-*.db
 
 # macOS
 .DS_Store
