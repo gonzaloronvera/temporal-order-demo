@@ -1,15 +1,4 @@
-"""Activities: the steps that call other services.
-
-The services are fake. Each one only prints a line, so you can see in the
-order service's terminal exactly which steps ran, and how often.
-
-A permanent failure, such as a declined card, raises an error marked
-`non_retryable`, so Temporal does not try again. Any other error is temporary,
-and Temporal keeps trying until the call works.
-
-These activities are `async` because they only print. An activity that makes
-a slow call with a library that is not async should be a regular function.
-"""
+"""Activities: the steps that call other services. The services are fake and only print a line."""
 
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
@@ -43,9 +32,9 @@ async def ship_order(order: Order) -> None:
 
 @activity.defn
 async def capture_payment(order: Order) -> None:
-    # Temporal counts the attempts, starting at 1. The service is down for the first two.
+    # The service is down for the first two attempts.
     if order.problem_to_simulate == "payment service down" and activity.info().attempt <= 2:
-        print(f"Payment: the service is down, could not capture payment for order {order.order_number}")
+        print(f"Payment: the service is down, could not capture payment for order {order.order_number} (attempt {activity.info().attempt})")
         raise RuntimeError("The payment service is down")
     print(f"Payment: captured ${order.total_dollars} for order {order.order_number}")
 
@@ -53,9 +42,6 @@ async def capture_payment(order: Order) -> None:
 @activity.defn
 async def notify_customer(order: Order) -> None:
     print(f"Notification: emailed {order.customer_email} that order {order.order_number} is complete")
-
-
-# Undo steps, used when an order cannot be completed.
 
 
 @activity.defn
@@ -73,7 +59,6 @@ async def notify_order_not_completed(order: Order) -> None:
     print(f"Notification: emailed {order.customer_email} that order {order.order_number} was not completed")
 
 
-# Every activity the order service must be able to run.
 ORDER_ACTIVITIES = [
     reserve_inventory,
     authorize_payment,

@@ -82,8 +82,8 @@ async def test_payment_service_down_is_retried_until_it_works(env, capsys):
         "Inventory: reserved 2 T-shirts for order 1001",
         "Payment: put a hold of $30 on the card for order 1001",
         "Shipping: shipped order 1001",
-        "Payment: the service is down, could not capture payment for order 1001",
-        "Payment: the service is down, could not capture payment for order 1001",
+        "Payment: the service is down, could not capture payment for order 1001 (attempt 1)",
+        "Payment: the service is down, could not capture payment for order 1001 (attempt 2)",
         "Payment: captured $30 for order 1001",
         "Notification: emailed alex@example.com that order 1001 is complete",
     ]

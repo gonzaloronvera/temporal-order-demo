@@ -1,15 +1,5 @@
-"""The order workflow: the steps of an order, in order.
+"""The order workflow: the steps of an order, in order."""
 
-Temporal saves the result of every activity. If the order service stops and
-starts again, Temporal replays this code, and activities that already finished
-return their saved result instead of running again.
-
-When a call fails for a temporary reason, such as a service being down,
-Temporal tries it again. By default it pauses 1 second, then 2, 4, 8 and so on,
-and keeps trying until the call works.
-"""
-
-import asyncio
 from datetime import timedelta
 
 from temporalio import workflow
@@ -44,7 +34,7 @@ class OrderWorkflow:
     @workflow.update
     def cancel_order(self) -> str:
         """An update: a request to the running workflow, which answers it."""
-        if self.status in ["Processing", "Waiting for cancellation"]:
+        if self.status in ["Processing", "Can be cancelled"]:
             self.cancel_requested = True
             return "accepted"
         return "too late"
@@ -64,15 +54,15 @@ class OrderWorkflow:
             )
             undo_steps.append(activities.release_payment_hold)
 
-            self.status = "Waiting for cancellation"
+            self.status = "Can be cancelled"
             # A Temporal timer: it keeps counting even while the order service is stopped.
             try:
                 await workflow.wait_condition(lambda: self.cancel_requested, timeout=CANCELLATION_WAIT)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 pass  # The wait is over and nobody cancelled
 
             if self.cancel_requested:
-                await self.undo(undo_steps, order)
+                await self.undo_and_notify(undo_steps, order)
                 self.status = "Cancelled"
                 return self.status
 
@@ -83,7 +73,7 @@ class OrderWorkflow:
         except ActivityError:
             # A step failed permanently, such as a declined card. Temporary failures
             # never get here, because Temporal keeps retrying them.
-            await self.undo(undo_steps, order)
+            await self.undo_and_notify(undo_steps, order)
             self.status = "Rejected"
             return self.status
 
@@ -99,7 +89,7 @@ class OrderWorkflow:
         self.status = "Completed"
         return self.status
 
-    async def undo(self, undo_steps: list, order: Order) -> None:
+    async def undo_and_notify(self, undo_steps: list, order: Order) -> None:
         """Undo the steps that worked, newest first, and tell the customer: the saga pattern."""
         for undo_step in reversed(undo_steps):
             await workflow.execute_activity(undo_step, order, start_to_close_timeout=CALL_TIME_LIMIT)

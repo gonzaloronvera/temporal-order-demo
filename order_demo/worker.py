@@ -1,8 +1,4 @@
-"""The order service: a Temporal worker that runs the order workflow and its activities.
-
-Run it with: uv run python -m order_demo.worker
-Stop it with Ctrl+C.
-"""
+"""The order service: a Temporal worker that runs the order workflow and its activities."""
 
 import asyncio
 import logging

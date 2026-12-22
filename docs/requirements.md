@@ -1,46 +1,8 @@
-# Order Fulfillment Demo: Requirements
+# Temporal order demo: Requirements
 
-Status: approved
+## 1. The problem and the solution
 
-## 1. The order process
-
-When everything works, an order takes five steps.
-
-```mermaid
-%%{init: {'sequence': {'mirrorActors': false}}}%%
-sequenceDiagram
-    participant Customer
-    participant Order service
-    participant Other services
-
-    Customer->>Order service: Place order
-    Order service->>Other services: 1. Reserve inventory
-    Order service->>Other services: 2. Authorize payment
-    Order service->>Other services: 3. Ship order
-    Order service->>Other services: 4. Capture payment
-    Order service->>Customer: 5. Notify customer
-```
-
-Authorizing puts a hold on the customer's money. Capturing actually takes it.
-
-## 2. The problem
-
-Now suppose the order service crashes after step 2.
-
-```mermaid
-%%{init: {'sequence': {'mirrorActors': false}}}%%
-sequenceDiagram
-    participant Customer
-    participant Order service
-    participant Other services
-
-    Customer->>Order service: Place order
-    Order service->>Other services: 1. Reserve inventory
-    Order service->>Other services: 2. Authorize payment
-    Note over Order service: Crashes
-```
-
-Steps 3 to 5 never happen, so stock stays reserved and money stays on hold. The order service kept its progress in memory, and after restarting it does not know what it already did. Starting over would reserve stock and hold money a second time.
+The [README](../README.md) explains, with diagrams, the five steps of an order, what goes wrong when the order service crashes, and how Temporal solves it. This section adds what the README leaves out.
 
 ### What else can go wrong
 
@@ -63,38 +25,13 @@ Every step can fail, and a failure partway leaves the order half done.
 
 None of this is business logic, but all of it has to be written, tested and operated.
 
-## 3. The solution
+### Steps that run again
 
-The process is written as a Temporal workflow. Temporal saves each step as it completes, so after a crash the order service continues from where it stopped.
+Temporal saves each step as it completes. A step that finished but was not yet saved at the time of a crash will run again. All calls to other services must therefore be safe to repeat (idempotent).
 
-Here is the same crash, at the same point:
+## 2. Order flow
 
-```mermaid
-%%{init: {'sequence': {'mirrorActors': false}}}%%
-sequenceDiagram
-    participant Customer
-    participant Temporal
-    participant Order service
-    participant Other services
-
-    Customer->>Temporal: Place order
-    Temporal->>Order service: Start order
-    Order service->>Other services: 1. Reserve inventory
-    Order service->>Temporal: Save step 1
-    Order service->>Other services: 2. Authorize payment
-    Order service->>Temporal: Save step 2
-    Note over Order service: Crashes and<br/>restarts
-    Temporal->>Order service: Steps 1 and 2 are done
-    Order service->>Other services: 3. Ship order
-    Order service->>Other services: 4. Capture payment
-    Order service->>Customer: 5. Notify customer
-```
-
-Steps 3 to 5 are saved the same way, although the diagram leaves this out. A step that finished but was not yet saved at the time of the crash will run again. All calls to other services must therefore be safe to repeat (idempotent).
-
-## 4. Order flow
-
-A temporary error, such as a service being down, is retried at every step. The three dotted lines highlight this for capturing payment and the two customer notifications. These steps are never undone, so they are retried until they succeed.
+A temporary error, such as a service being down, is retried at every step until it works. The three dotted lines show this for the steps that have no undo: capturing payment and the two customer notifications.
 
 ```mermaid
 flowchart TD
@@ -117,9 +54,9 @@ flowchart TD
     notifyNotCompleted -.->|service down, retry| notifyNotCompleted
 ```
 
-All items ship together or none do. The order is completed when it has shipped and the customer is notified.
+The order is completed when it has shipped and the customer is notified.
 
-## 5. Functional requirements
+## 3. Functional requirements
 
 | ID | Requirement |
 |---|---|
@@ -131,18 +68,18 @@ All items ship together or none do. The order is completed when it has shipped a
 | F6 | Show the current order status |
 | F7 | Notify the customer of the outcome: completed, rejected or cancelled |
 
-## 6. Failure handling
+## 4. Failure handling
 
 | Situation | Behavior |
 |---|---|
 | Temporary service error or timeout | Retry with backoff |
-| Card declined or out of stock | No retry, reject the order |
+| Card declined or out of stock | No retry, release anything already reserved and reject the order |
 | The order cannot be shipped, for example because the carrier rejects the address | No retry, release the payment hold and the inventory |
 | Capture fails after shipping | Keep retrying, never undo the shipment |
 | Notification fails | Keep retrying, never undo the order |
 | Undo step fails | Keep retrying until it succeeds |
 
-## 7. Demo scenarios
+## 5. Demo scenarios
 
 Each can be triggered from the web page, except the crash.
 
@@ -154,7 +91,7 @@ Each can be triggered from the web page, except the crash.
 6. Customer cancels before shipping
 7. Order service is stopped mid-order and restarted (from the terminal)
 
-## 8. Scope
+## 6. Scope
 
 **In scope**
 - Python, using the Temporal Python SDK
@@ -171,7 +108,7 @@ Each can be triggered from the web page, except the crash.
 - Manual order approval
 - Production deployment
 
-## 9. Success criteria
+## 7. Success criteria
 
 - An engineer can run the demo locally by following the README
 - Each scenario is visible on the web page and in the Temporal event history

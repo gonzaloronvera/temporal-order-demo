@@ -1,28 +1,12 @@
-"""Place a sample order from the terminal and wait for it to finish.
-
-Run it with: uv run python -m order_demo.place_order
-To simulate a problem: uv run python -m order_demo.place_order "card declined"
-"""
+"""Place a sample order from the terminal and wait for it to finish."""
 
 import argparse
 import asyncio
-import random
 
 from temporalio.client import Client
 
-from order_demo.models import PROBLEMS, Order
+from order_demo.models import PROBLEMS, sample_order
 from order_demo.workflow import TASK_QUEUE, OrderWorkflow
-
-
-def sample_order(problem: str | None = None) -> Order:
-    """The same small order every time, with a new order number."""
-    return Order(
-        order_number=str(random.randint(1000, 9999)),
-        customer_email="alex@example.com",
-        items=["2 T-shirts", "1 mug"],
-        total_dollars=42,
-        problem_to_simulate=problem,
-    )
 
 
 async def main(problem: str | None) -> None:
@@ -33,6 +17,7 @@ async def main(problem: str | None) -> None:
     workflow_id = f"order-{order.order_number}"
     print(f"Placing order {order.order_number} (the order service must be running).")
     print(f"Follow it at http://localhost:8233/namespaces/default/workflows/{workflow_id}")
+    print(f"See its status with: temporal workflow query -w {workflow_id} --name get_status")
     print(f"Cancel it within 15 seconds with: temporal workflow update execute -w {workflow_id} --name cancel_order")
     result = await client.execute_workflow(OrderWorkflow.run, order, id=workflow_id, task_queue=TASK_QUEUE)
     print(f"Order {order.order_number}: {result}")

@@ -1,14 +1,6 @@
-# Order Fulfillment Demo: Development Plan
+# Temporal order demo: Development plan
 
-Status: approved
-
-This plan builds the [design](design.md) in five milestones. Each one adds something you can run and check.
-
-## How we work
-
-1. Build one milestone, with its tests, directly on `main`.
-2. You try it and give feedback.
-3. When you are happy, we commit and push it.
+This plan built the [design](design.md) in five milestones. Each one added something you can run and check.
 
 ## Milestones
 
@@ -62,6 +54,5 @@ This plan builds the [design](design.md) in five milestones. Each one adds somet
 - [x] Explain the problem and the solution, with the diagrams
 - [x] Write the setup steps
 - [x] Write the demo script
-- [x] Choose a license: none for now, so others have no right to reuse the code
 
 **Done when:** the demo runs from a fresh copy by following only the README.

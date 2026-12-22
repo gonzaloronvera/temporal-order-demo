@@ -1,8 +1,6 @@
-# Order Fulfillment Demo: Design
+# Temporal order demo: Design
 
-Status: approved
-
-This document explains how the demo does what [requirements.md](requirements.md) asks for. Sections 1 to 4 explain how it works. Section 5 has the details behind the code.
+This document explains how the demo does what [requirements.md](requirements.md) asks for. Sections 1 to 4 explain how it works. Section 5 has the details.
 
 ## 1. One order, from start to finish
 
@@ -31,7 +29,7 @@ sequenceDiagram
 
 ## 2. The code behind it
 
-Temporal uses three words for the parts of our program:
+Temporal uses four words for the parts of our program:
 
 - A **workflow** is the list of steps, written as ordinary code.
 - An **activity** is one step that talks to another service.
@@ -65,16 +63,7 @@ There are only two kinds of failure.
 | Temporary | The payment service is down | Temporal tries again until it works. We write no code for this. |
 | Permanent | The card is declined | The order stops, earlier steps are undone and the customer is told |
 
-This is what gets undone:
-
-| The order stops because | Undo |
-|---|---|
-| An item is out of stock | Nothing |
-| The card is declined | Release the inventory |
-| The customer cancels | Release the payment hold, then release the inventory |
-| The order cannot be shipped | Release the payment hold, then release the inventory |
-
-Undoing earlier steps like this is called the **saga pattern**.
+Each step that worked is undone, newest first. For example, if the order cannot be shipped, the payment hold is released, then the inventory. Undoing earlier steps like this is called the **saga pattern**. [Demo scenarios](#demo-scenarios) shows what is undone in each case.
 
 ## 4. What the customer can do
 
@@ -83,15 +72,15 @@ Undoing earlier steps like this is called the **saga pattern**.
 | See the order status | A **query**: the web page asks the running workflow a question |
 | Cancel the order | An **update**: the web page sends a request to the running workflow and gets back "accepted" or "too late" |
 
-The status is one of: Processing, Waiting for cancellation, Shipping, Shipped, Completed, Rejected or Cancelled.
+The status is one of: Processing, Can be cancelled, Shipping, Shipped, Completed, Rejected or Cancelled.
 
-The order service runs the workflow code, so it is the one that answers both. While it is stopped, the status is not available and the web page turns the cancel button off. Temporal keeps a cancel request sent from the terminal, and the order handles it when the order service starts again.
+The order service runs the workflow code, so it is the one that answers both. While it is stopped, the status is not available.
 
-## 5. Details for building
+## 5. Details
 
 ### Demo scenarios
 
-The web page has a "Simulate a problem" list, used by the person giving the demo. Pick one before placing an order.
+The person giving the demo can simulate a problem: choose one on the web page, or pass it to `place_order` in the terminal.
 
 | Simulate | What happens | Order ends as |
 |---|---|---|
@@ -128,31 +117,12 @@ An activity can run more than once, for example if the service stops just before
 
 ### Order numbers
 
-Each order's workflow is named after its order number, such as `order-1001`. Temporal will not run two workflows with the same name at the same time.
+Each order's workflow is named after its order number, such as `order-1234`. Temporal will not run two workflows with the same name at the same time.
 
-### Files and tools
+### Tools
 
-```
-order_demo/
-    models.py          The order, and the problems you can simulate
-    activities.py      The calls to the fake services
-    workflow.py        The workflow
-    worker.py          Starts the order service
-    place_order.py     Places a sample order from the terminal
-    web.py             Web server behind the web page
-    static/index.html  Web page
-tests/
-    test_order_workflow.py
-pyproject.toml
-README.md
-```
-
-Python 3.12, `uv`, the Temporal Python SDK, FastAPI for the web server and pytest for tests. Temporal runs locally with `temporal server start-dev`.
+The files are listed in the [README](../README.md#project-layout). Python 3.12, `uv`, the Temporal Python SDK, FastAPI for the web server and pytest for tests. Temporal runs locally with `temporal server start-dev`.
 
 ### Testing
 
 Tests run the real workflow and skip over the 15-second wait. They cover each scenario except stopping the order service, plus cancelling too late.
-
-### Build order
-
-See the [development plan](plan.md).

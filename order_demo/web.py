@@ -1,11 +1,4 @@
-"""The web server behind the demo's web page.
-
-It uses a Temporal client to start orders, ask for their status (a query) and
-cancel them (an update).
-
-Run it with: uv run python -m order_demo.web
-Then open http://localhost:8000
-"""
+"""The web server behind the demo's web page. It starts, queries and cancels orders through Temporal."""
 
 from contextlib import asynccontextmanager
 from datetime import timedelta
@@ -17,7 +10,7 @@ from fastapi.responses import FileResponse
 from temporalio.client import Client, WorkflowUpdateRPCTimeoutOrCancelledError
 from temporalio.service import RPCError
 
-from order_demo.place_order import sample_order
+from order_demo.models import sample_order
 from order_demo.workflow import TASK_QUEUE, OrderWorkflow
 
 # A workflow can only answer while the order service is running.
