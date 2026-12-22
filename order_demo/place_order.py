@@ -29,7 +29,8 @@ async def main() -> None:
         task_queue=TASK_QUEUE,
     )
     print(f"Placed order {order.order_number}.")
-    print(f"Follow it at {WEB_UI}/namespaces/default/workflows/{handle.id}")
+    print(f"Follow it at {WEB_UI}/namespaces/default/workflows/{handle.id}/{handle.first_execution_run_id}/history")
+    print(f"Or in the terminal: temporal workflow show --workflow-id {handle.id}")
 
     result = await handle.result()
     print(f"Order {order.order_number}: {result}")
