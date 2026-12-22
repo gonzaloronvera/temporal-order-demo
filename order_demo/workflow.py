@@ -69,7 +69,7 @@ class OrderWorkflow:
             try:
                 await workflow.wait_condition(lambda: self.cancel_requested, timeout=CANCELLATION_WAIT)
             except asyncio.TimeoutError:
-                pass  # 15 seconds passed and nobody cancelled
+                pass  # The wait is over and nobody cancelled
 
             if self.cancel_requested:
                 await self.undo(undo_steps, order)

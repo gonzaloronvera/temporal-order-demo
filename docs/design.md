@@ -2,7 +2,7 @@
 
 Status: approved
 
-This document explains how we will build what is in [requirements.md](requirements.md). Sections 1 to 4 explain how it works. Section 5 has the details needed to write the code.
+This document explains how the demo does what [requirements.md](requirements.md) asks for. Sections 1 to 4 explain how it works. Section 5 has the details behind the code.
 
 ## 1. One order, from start to finish
 
@@ -36,6 +36,7 @@ Temporal uses three words for the parts of our program:
 - A **workflow** is the list of steps, written as ordinary code.
 - An **activity** is one step that talks to another service.
 - A **worker** is the program that runs them. Our order service is a worker.
+- A **task queue** is where Temporal puts work for workers. Our order service takes its work from the `orders` queue.
 
 The workflow looks like this. It is simplified: `do` stands for "run this activity".
 
@@ -49,7 +50,11 @@ async def run(order):
     await do(notify_customer, order)
 ```
 
-Temporal saves the result of each activity. If the order service stops and starts again, finished activities are not run again.
+Temporal saves the result of each activity in the order's **event history**. If the order service stops and starts again, finished activities do not run again.
+
+This is how it works. When the order service starts again, it runs the workflow code from the top. Each activity that is already in the history returns its saved result at once, without calling the other service. The code soon reaches the first step that has not finished, and carries on from there. This is called **replay**.
+
+Replay only works if the workflow code makes the same choices every time it runs. So anything that talks to the outside world, or depends on the time or on chance, goes in an activity. Temporal runs workflow code in a **sandbox** that catches common mistakes of this kind.
 
 ## 3. When something goes wrong
 
@@ -80,7 +85,7 @@ Undoing earlier steps like this is called the **saga pattern**.
 
 The status is one of: Processing, Waiting for cancellation, Shipping, Shipped, Completed, Rejected or Cancelled.
 
-While the order service is stopped, the status is not available.
+The order service runs the workflow code, so it is the one that answers both. While it is stopped, the status is not available and the web page turns the cancel button off. Temporal keeps a cancel request sent from the terminal, and the order handles it when the order service starts again.
 
 ## 5. Details for building
 
@@ -129,7 +134,7 @@ Each order's workflow is named after its order number, such as `order-1001`. Tem
 
 ```
 order_demo/
-    models.py          The order and its status
+    models.py          The order, and the problems you can simulate
     activities.py      The calls to the fake services
     workflow.py        The workflow
     worker.py          Starts the order service

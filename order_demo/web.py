@@ -50,22 +50,22 @@ async def place_order(problem: str | None = None):
 
 @app.get("/orders/{order_number}/status")
 async def order_status(order_number: str):
-    order = app.state.temporal.get_workflow_handle(f"order-{order_number}")
+    order_workflow = app.state.temporal.get_workflow_handle(f"order-{order_number}")
     try:
-        return {"status": await order.query(OrderWorkflow.get_status, rpc_timeout=ANSWER_TIME_LIMIT)}
+        return {"status": await order_workflow.query(OrderWorkflow.get_status, rpc_timeout=ANSWER_TIME_LIMIT)}
     except RPCError:
         return {"status": None}  # The order service is stopped
 
 
 @app.post("/orders/{order_number}/cancel")
 async def cancel_order(order_number: str):
-    order = app.state.temporal.get_workflow_handle(f"order-{order_number}")
+    order_workflow = app.state.temporal.get_workflow_handle(f"order-{order_number}")
     try:
-        return {"answer": await order.execute_update(OrderWorkflow.cancel_order, rpc_timeout=ANSWER_TIME_LIMIT)}
+        return {"answer": await order_workflow.execute_update(OrderWorkflow.cancel_order, rpc_timeout=ANSWER_TIME_LIMIT)}
     except WorkflowUpdateRPCTimeoutOrCancelledError:
-        return {"answer": "no answer, the order service is stopped"}
+        return {"answer": "no answer yet, the order service is stopped. The order may still be cancelled when it starts again"}
     except RPCError:
-        return {"answer": "too late"}  # The order has already finished
+        return {"answer": "too late, the order has finished"}
 
 
 if __name__ == "__main__":

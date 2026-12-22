@@ -94,20 +94,20 @@ Steps 3 to 5 are saved the same way, although the diagram leaves this out. A ste
 
 ## 4. Order flow
 
-A temporary error, such as a service being down, is retried at every step. The dotted lines highlight this for payment capture and customer notification, which are retried until they succeed.
+A temporary error, such as a service being down, is retried at every step. The three dotted lines highlight this for capturing payment and the two customer notifications. These steps are never undone, so they are retried until they succeed.
 
 ```mermaid
 flowchart TD
     orderPlaced([Order placed]) --> reserveInventory[Reserve inventory]
     reserveInventory -->|out of stock| notifyNotCompleted[Notify customer:<br/>order not completed]
-    reserveInventory --> authorizePayment[Authorize payment]
+    reserveInventory -->|reserved| authorizePayment[Authorize payment]
     authorizePayment -->|card declined| releaseInventory[Release inventory]
-    authorizePayment --> cancellationWindow[Wait 15 seconds<br/>for cancellation]
+    authorizePayment -->|authorized| cancellationWindow[Wait 15 seconds<br/>for cancellation]
     cancellationWindow -->|cancelled| releaseHold[Release payment hold]
     cancellationWindow -->|not cancelled| shipOrder[Ship order]
     releaseHold --> releaseInventory
     releaseInventory --> notifyNotCompleted
-    notifyNotCompleted --> notCompleted([Not completed])
+    notifyNotCompleted --> notCompleted([Rejected or Cancelled])
     shipOrder -->|cannot be shipped| releaseHold
     shipOrder -->|shipped| capturePayment[Capture payment]
     capturePayment --> notifyCustomer[Notify customer]

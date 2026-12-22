@@ -59,8 +59,8 @@
       if (number !== orderNumber) return;  // A newer order has been placed since
 
       document.getElementById("status").textContent = status ?? "Not available while the order service is stopped";
-      // Cancel only while the order is running and the order service can answer.
-      document.getElementById("cancel").disabled = !["Processing", "Waiting for cancellation", "Shipping", "Shipped"].includes(status);
+      // The order decides whether it can still be cancelled, so the button is only off while it cannot answer.
+      document.getElementById("cancel").disabled = (status === null);
     }
 
     async function cancelOrder() {
