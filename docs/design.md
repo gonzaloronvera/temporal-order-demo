@@ -1,6 +1,6 @@
 # Order Fulfillment Demo: Design
 
-Status: draft for review
+Status: approved
 
 This document explains how we will build what is in [requirements.md](requirements.md). Sections 1 to 4 explain how it works. Section 5 has the details needed to write the code.
 
@@ -133,6 +133,8 @@ order_demo/
     activities.py      The calls to the fake services
     workflow.py        The workflow
     worker.py          Starts the order service
+    connection.py      Connects to Temporal
+    place_order.py     Places a sample order from the terminal
     web.py             Web server behind the web page
     static/index.html  Web page
 tests/
@@ -149,8 +151,4 @@ Tests run the real workflow and skip over the 30-second wait. They cover each sc
 
 ### Build order
 
-1. Happy path
-2. Failures and undo
-3. Cancellation and status
-4. Web page
-5. README
+See the [development plan](plan.md).

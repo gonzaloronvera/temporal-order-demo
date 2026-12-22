@@ -1,0 +1,19 @@
+[project]
+name = "temporal-order-demo"
+version = "0.1.0"
+description = "A simple e-commerce order workflow that shows what Temporal does"
+requires-python = ">=3.12"
+dependencies = [
+    "temporalio>=1.38.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]

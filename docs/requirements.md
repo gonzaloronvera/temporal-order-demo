@@ -1,6 +1,6 @@
 # Order Fulfillment Demo: Requirements
 
-Status: draft for review
+Status: approved
 
 ## 1. The order process
 
