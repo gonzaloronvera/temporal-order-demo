@@ -4,7 +4,12 @@ import random
 from dataclasses import dataclass
 
 # Problems the person giving the demo can simulate.
-PROBLEMS = ["out of stock", "card declined", "cannot be shipped", "payment service down"]
+PROBLEMS = [
+    "out of stock",
+    "card declined",
+    "cannot be shipped",
+    "payment service down",
+]
 
 
 @dataclass

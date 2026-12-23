@@ -12,7 +12,12 @@ from order_demo.workflow import TASK_QUEUE, OrderWorkflow
 
 async def main() -> None:
     client = await Client.connect("localhost:7233")
-    worker = Worker(client, task_queue=TASK_QUEUE, workflows=[OrderWorkflow], activities=ORDER_ACTIVITIES)
+    worker = Worker(
+        client,
+        task_queue=TASK_QUEUE,
+        workflows=[OrderWorkflow],
+        activities=ORDER_ACTIVITIES,
+    )
     print("Order service is running. Press Ctrl+C to stop it.")
     await worker.run()
 

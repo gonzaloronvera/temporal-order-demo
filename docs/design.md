@@ -125,4 +125,4 @@ The files are listed in the [README](../README.md#project-layout). Python 3.12, 
 
 ### Testing
 
-Tests run the real workflow and skip over the 15-second wait. They cover each scenario except stopping the order service, plus cancelling too late.
+Tests run the real workflow and skip over the 15-second wait. They cover each scenario, including stopping the order service partway through an order, plus cancelling too late.

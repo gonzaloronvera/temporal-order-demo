@@ -45,19 +45,25 @@ class OrderWorkflow:
         undo_steps = []
         try:
             await workflow.execute_activity(
-                activities.reserve_inventory, order, start_to_close_timeout=CALL_TIME_LIMIT
+                activities.reserve_inventory,
+                order,
+                start_to_close_timeout=CALL_TIME_LIMIT,
             )
             undo_steps.append(activities.release_inventory)
 
             await workflow.execute_activity(
-                activities.authorize_payment, order, start_to_close_timeout=CALL_TIME_LIMIT
+                activities.authorize_payment,
+                order,
+                start_to_close_timeout=CALL_TIME_LIMIT,
             )
             undo_steps.append(activities.release_payment_hold)
 
             self.status = "Can be cancelled"
             # A Temporal timer: it keeps counting even while the order service is stopped.
             try:
-                await workflow.wait_condition(lambda: self.cancel_requested, timeout=CANCELLATION_WAIT)
+                await workflow.wait_condition(
+                    lambda: self.cancel_requested, timeout=CANCELLATION_WAIT
+                )
             except TimeoutError:
                 pass  # The wait is over and nobody cancelled
 
@@ -92,7 +98,11 @@ class OrderWorkflow:
     async def undo_and_notify(self, undo_steps: list, order: Order) -> None:
         """Undo the steps that worked, newest first, and tell the customer: the saga pattern."""
         for undo_step in reversed(undo_steps):
-            await workflow.execute_activity(undo_step, order, start_to_close_timeout=CALL_TIME_LIMIT)
+            await workflow.execute_activity(
+                undo_step, order, start_to_close_timeout=CALL_TIME_LIMIT
+            )
         await workflow.execute_activity(
-            activities.notify_order_not_completed, order, start_to_close_timeout=CALL_TIME_LIMIT
+            activities.notify_order_not_completed,
+            order,
+            start_to_close_timeout=CALL_TIME_LIMIT,
         )

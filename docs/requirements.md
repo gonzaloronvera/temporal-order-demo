@@ -81,7 +81,7 @@ The order is completed when it has shipped and the customer is notified.
 
 ## 5. Demo scenarios
 
-Each can be triggered from the web page, except the crash.
+Each can be run from the web page or from the terminal. The crash is done by stopping the order service in its terminal.
 
 1. Happy path
 2. Item out of stock
@@ -97,8 +97,9 @@ Each can be triggered from the web page, except the crash.
 - Python, using the Temporal Python SDK
 - A local Temporal development server and its web UI
 - One minimal web page to place orders, choose a scenario, view status and cancel
+- A terminal command that places an order, with or without a problem to simulate
 - Mocked inventory, payment, shipping and notification services
-- Automated tests for each scenario except the manual restart
+- Automated tests for each scenario, including stopping and restarting the order service
 - A README with diagrams and a demo script
 
 **Out of scope**
